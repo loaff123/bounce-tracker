@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+reports/
+test-results/
+playwright-report/
+.env*
+*.log
+.DS_Store

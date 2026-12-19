@@ -1,0 +1,17 @@
+Ball tracking
+
+Real footage
+Loo Kang Wee, “Tracker Video Analysis: Bouncing Ball” (2012).
+https://www.compadre.org/Portal/items/detail.cfm?ID=11705
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+The movie alone was extracted from the Tracker archive. The demo uses
+frames 0–33 converted to WebP, cropped for display with optional tracking
+graphics. The original author has not endorsed this adaptation.
+
+Simulation, tracking code and new project materials
+Original work for this project. See the source repository for reuse terms.
+https://github.com/loaff123/bounce-tracker
+
+The Inter typeface and Lucide icons retain their respective licenses.
+See Inter-LICENSE.txt and Lucide-LICENSE.txt.

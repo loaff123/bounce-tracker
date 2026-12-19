@@ -1,0 +1,19 @@
+{
+  "name": "bounce-tracker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "playwright test"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.2.8",
+    "@playwright/test": "1.58.2",
+    "esbuild": "0.27.3",
+    "lucide": "0.562.0"
+  }
+}
