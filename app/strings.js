@@ -4,6 +4,7 @@ const copy = {
   question: ['How fast does the ball bounce back?', '球反弹时的速度有多快？'],
   show: ['Show the bounce', '查看反弹'],
   full: ['Full trajectory', '完整轨迹'],
+  before: ['Before the gap', '查看中断前一帧'],
   inspect: ['Jump to gap', '跳至追踪中断处'],
   motion: ['Motion view', '运动画面'],
   overlay: ['Overlay', '显示轨迹'],
@@ -40,14 +41,20 @@ const copy = {
   download: ['Download tracking data', '下载追踪数据'],
   credits: ['Credits & licenses', '来源与许可'],
   retained: ['of vertical speed retained', '的竖直速度得以保留'],
-  gapFail: ['No estimate. The post hides the ball at impact, leaving a gap between the two flights.', '无法估算。立柱遮挡了触地时的球，两段飞行之间缺少观测数据。'],
-  realFail: ['No estimate. Motion blur hides contact and leaves too few reliable points near the bounce.', '无法估算。运动模糊导致触地点丢失，反弹附近的可靠观测点不足。'],
+  gapFail: [
+    'No estimate. The post hides the ball at impact, leaving a gap between the two flights.',
+    '无法估算。立柱遮挡了触地时的球，两段飞行之间缺少观测数据。',
+  ],
+  realFail: [
+    'No estimate. Motion blur hides contact and leaves too few reliable points near the bounce.',
+    '无法估算。运动模糊导致触地点丢失，反弹附近的可靠观测点不足。',
+  ],
 };
-export const translate = (zh) => key => copy[key][Number(zh)];
+export const translate = (zh) => (key) => copy[key][Number(zh)];
 
 export function method(d, zh) {
   const c = d.comparison;
-  const pct = r => (r*100).toFixed(1) + '%';
+  const pct = (r) => (r * 100).toFixed(1) + '%';
   const fit = d.fit;
   const raw = zh
     ? `共 ${d.frames.length} 帧，检测到 ${d.detected} 个球心，其中 ${d.reliable} 帧满足自由飞行筛选条件。高度等于地面坐标 ${d.ground_y} 减去球心的 y 坐标，单位为像素。`
@@ -60,21 +67,26 @@ export function method(d, zh) {
     : `Against ${d.simulated ? 'simulated ground truth' : 'independent AI visual estimates'}, coverage was ${c.detected}/${c.total}. Median centre error was ${c.median_px.toFixed(2)} px and the largest was ${c.max_px.toFixed(2)} px among detections. Human validation is outstanding.`;
   let detail;
   if (fit.ok) {
-    const rows = [fit.window-2,fit.window,fit.window+2].map(n => {
-      const cells = fit.sensitivity.filter(v => v.window === n)
-        .map(v => '<td>'+(v.ratio === null ? '—' : pct(v.ratio))+'</td>').join('');
-      return '<tr><th scope="row">'+n+'</th>'+cells+'</tr>';
-    }).join('');
+    const rows = [fit.window - 2, fit.window, fit.window + 2]
+      .map((n) => {
+        const cells = fit.sensitivity
+          .filter((v) => v.window === n)
+          .map((v) => '<td>' + (v.ratio === null ? '—' : pct(v.ratio)) + '</td>')
+          .join('');
+        return '<tr><th scope="row">' + n + '</th>' + cells + '</tr>';
+      })
+      .join('');
     const energy = pct(fit.ratio ** 2);
     detail = zh
-      ? `<h3>反弹速度对取样窗口的敏感性</h3><p>在触地帧 ${fit.contact} 前后各选 ${fit.window} 个连续可靠点，分别拟合二次曲线。短窗口可减小阻力的影响。排除触地帧，计算两侧导数绝对值之比。保留的竖直动能占速度比的平方，即 ${energy}。</p><p>表中改变每侧样本数，并将求导时刻前后移动一帧。模拟设定为 78.0%。</p>`
+      ? `<h3>反弹速度对取样窗口的敏感性</h3><p>在触地帧 ${fit.contact} 前后各选 ${fit.window} 个连续可靠点，分别拟合二次曲线。短窗口可减小阻力的影响。排除触地帧，计算两侧导数绝对值之比。竖直动能保留比例等于速率比的平方，即 ${energy}。</p><p>表中改变每侧样本数，并将求导时刻前后移动一帧。模拟设定为 78.0%。</p>`
       : `<h3>How sensitive is the estimate?</h3><p>We fit a quadratic to ${fit.window} consecutive points on each side of impact, excluding frame ${fit.contact}. Short windows limit the effect of drag. The ratio of the absolute slopes gives speed retention. Vertical kinetic energy retention is its square, ${energy}.</p><p>Vary the samples per side and evaluate one frame early or late. The simulation sets speed retention to 78.0%.</p>`;
-    detail += `<table><thead><tr>${(zh?['每侧帧数','提前一帧','触地','延后一帧']:['Frames per side','−1 frame','Impact','+1 frame']).map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+    detail += `<table><thead><tr>${(zh ? ['每侧帧数', '提前一帧', '触地', '延后一帧'] : ['Frames per side', '−1 frame', 'Impact', '+1 frame']).map((s) => '<th>' + s + '</th>').join('')}</tr></thead><tbody>${rows}</tbody></table>`;
   } else {
     detail = zh
       ? '<h3>为什么没有速度比？</h3><p>必须能识别触地点，且两侧各有至少五个连续可靠的自由飞行样本。追踪中断处不插值。空心点表示不可靠的检测，不能用于拟合。</p>'
       : '<h3>Why is there no speed ratio?</h3><p>We need an identifiable impact and at least five consecutive reliable free-flight samples on each side. We leave gaps open. Hollow points mark uncertain detections excluded from the fit.</p>';
-    if (!d.simulated) detail += `<p>${zh?'实拍视频来自':'Footage by'} Loo Kang Wee, <a href="https://www.compadre.org/Portal/items/detail.cfm?ID=11705" target="_blank" rel="noopener">Tracker Video Analysis: Bouncing Ball</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. ${zh?'节选、转码、裁切并添加轨迹。第 17 帧为推测触地时刻。':'Excerpt converted to WebP, cropped and overlaid. Frame 17 is a provisional impact time.'}</p>`;
+    if (!d.simulated)
+      detail += `<p>${zh ? '实拍视频来自' : 'Footage by'} Loo Kang Wee, <a href="https://www.compadre.org/Portal/items/detail.cfm?ID=11705" target="_blank" rel="noopener">Tracker Video Analysis: Bouncing Ball</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. ${zh ? '节选、转码、裁切并添加轨迹。第 17 帧为推测触地时刻。' : 'Excerpt converted to WebP, cropped and overlaid. Frame 17 is a provisional impact time.'}</p>`;
   }
-  return `<div><h3>${zh?'从画面到高度':'From pixels to height'}</h3><p>${raw}</p><p>${intro}</p><p>${comparison}</p></div><div>${detail}</div>`;
+  return `<div><h3>${zh ? '从画面到高度' : 'From pixels to height'}</h3><p>${raw}</p><p>${intro}</p><p>${comparison}</p></div><div>${detail}</div>`;
 }
